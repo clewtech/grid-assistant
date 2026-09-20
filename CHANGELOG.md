@@ -11,5 +11,5 @@ Initial public release.
   matrix, turbomachinery periodic copy, turbo rotation
 - Cleanup tools: merge boundary conditions, fix degenerate elements
 - Ruler and screenshot capture
-- Reads CGNS, SU2, Gmsh, Nastran and Abaqus; writes CGNS, Nastran and Abaqus
+- Reads CGNS, SU2, Gmsh, Nastran and Abaqus; writes CGNS
 - Windows and Linux builds

@@ -1,9 +1,9 @@
 # Grid Assistant
 
-A desktop GUI for inspecting, cleaning up and converting CFD/FEA meshes.
+A desktop GUI for inspecting, cleaning up and converting CGNS meshes.
 **"Any format in, CGNS out."**
 
-![Grid Assistant](docs/screenshot.png)
+![Grid Assistant](docs/main-window.png)
 
 Grid Assistant does not generate meshes — it is the checkpoint a mesh passes
 through *before* it reaches the solver: open what someone else (or another
@@ -26,7 +26,7 @@ naming, and export the CGNS file your solver actually wants.
 | | Formats |
 |---|---|
 | **Read** | CGNS, SU2, Gmsh (`.msh`), Nastran (`.bdf`/`.nas`/`.fem`), Abaqus (`.inp`) |
-| **Write** | CGNS, Nastran, Abaqus |
+| **Write** | CGNS |
 
 ## Download
 
@@ -34,8 +34,8 @@ Download the latest release from the [Releases](../../releases) page.
 
 ## Documentation
 
-- [User Manual (Korean)](docs/user-guide.ko.md) — an English manual is not
-  available yet; if you need one, please open an issue.
+- [User Manual (English)](docs/user-guide.en.md)
+- [User Manual (Korean)](docs/user-guide.ko.md)
 
 ## System Requirements
 
