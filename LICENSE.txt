@@ -1,0 +1,40 @@
+Grid Assistant
+Copyright (c) CLEW, Inc. All rights reserved.
+
+License: Freeware
+
+This software is provided free of charge and may be used as-is for any
+lawful purpose.
+
+You may redistribute this software free of charge, provided it is passed
+on unmodified and complete, with this notice included. You may not sell
+it, and you may not distribute a modified version under the Grid Assistant
+name or CLEW, Inc. branding.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL CLEW, INC. BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY ARISING FROM THE USE OF THE SOFTWARE.
+
+Third-Party Components
+----------------------
+This software includes third-party components, each of which remains under
+its own license: Qt 6, SARibbon, Qt Advanced Docking System, Dear ImGui,
+ImGuizmo, spdlog, fmt, CGNS, HDF5, zlib, szip, Tabler Icons.
+
+Qt 6 and the Qt Advanced Docking System are used under the GNU Lesser
+General Public License. The full license texts are in
+THIRD-PARTY-LICENSES.txt, alongside this file. Nothing in this notice
+restricts the rights those licenses grant you — where they conflict, those
+licenses prevail.
+
+Usage Data
+----------
+This software sends anonymous usage statistics to CLEW, Inc. on each
+run: an application/session identifier, app version and build
+configuration, license type, and basic OS/hardware information
+(OS family and version, CPU architecture). No file, mesh, or case
+data — and no personally identifiable information — is ever
+collected or transmitted. You may disable this at any time from
+Settings > Privacy > "Send anonymous usage statistics".
