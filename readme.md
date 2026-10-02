@@ -3,7 +3,7 @@
 A desktop GUI for inspecting, cleaning up and converting CGNS meshes.
 **"Any format in, CGNS out."**
 
-![Grid Assistant](docs/main-window.png)
+![Grid Assistant](docs/media/main-window.png)
 
 Grid Assistant does not generate meshes — it is the checkpoint a mesh passes
 through *before* it reaches the solver: open what someone else (or another
@@ -13,19 +13,25 @@ naming, and export the CGNS file your solver actually wants.
 ## Features
 
 - Color-coded 3D view of boundary conditions, sections and zone connectivity
-- Slice / cut planes (smooth or crinkle-cut) to inspect the interior
-- Mesh quality metrics with histograms, per file or per zone
+- Slice / cut planes (smooth or crinkle-cut) to inspect the interior, plus
+  Ctrl+wheel to slice the model open as you zoom
+- Mesh quality metrics with histograms, per file or per zone, with chart/stats
+  copy and export
+- Mesh Check & Repair, with a negative-volume orientation fix
+- Mesh adaptation (tetra/prism refinement from a solution field, 2D and 3D)
+- Merge Files, and zone interfaces (matching or non-conformal)
 - Transform tools: rotate, translate, scale, mirror, transform matrix,
   turbomachinery periodic copy
 - Cleanup tools: merge boundary conditions, weld coincident nodes, fix
   degenerate elements
+- Ruler for node-to-node distance, and screenshot capture
 - Ribbon UI with dockable panels (tree, log, quality) you can rearrange
 
 ## Supported Formats
 
 | | Formats |
 |---|---|
-| **Read** | CGNS, SU2, Gmsh (`.msh`), Nastran (`.bdf`/`.nas`/`.fem`), Abaqus (`.inp`) |
+| **Read** | CGNS, SU2, Gmsh (`.msh`), Nastran (`.bdf`/`.nas`/`.fem`), Abaqus (`.inp`), AFLR UGRID (`.ugrid`) |
 | **Write** | CGNS |
 
 ## Download

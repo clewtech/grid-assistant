@@ -1,7 +1,10 @@
-# Grid Assistant User Manual
-
-**Version**: Grid Assistant 0.8.2
-
+---
+title: "Grid Assistant User Manual"
+summary: "Open, inspect, transform/duplicate, and export CFD mesh files to a solver-ready format"
+category: user_guide
+date: 2026-10-02
+order: 3
+---
 ## 1. Overview
 
 ### What is Grid Assistant?
@@ -12,7 +15,8 @@ Grid Assistant is a graphical workbench for handling CFD (Computational Fluid Dy
 
 ### Use Cases
 
-- **Format conversion**: Convert the output of a mesh-generation tool (CGNS, SU2, GMSH, Nastran, Abaqus) into the format a different solver requires
+- **Conversion to CGNS**: Turn the output of a mesh-generation tool (SU2, GMSH, Nastran, Abaqus, AFLR UGRID, or another CGNS) into a clean CGNS file a solver can read directly — BC names, CGNS BC types and zone interfaces included, in the standard CGNS structure
+- **Mesh check and repair**: Find and fix open faces, coincident nodes, degenerate or inverted cells and mismatched interfaces before the mesh goes to the solver
 - **Boundary condition cleanup**: Merge BC markers that were scattered across many entries into one, by name, pattern, or type
 - **Periodic geometry duplication**: Duplicate a turbomachinery single-passage mesh N times around the circumference to build a full annulus, or weld a half model into a full one about a symmetry plane
 - **Quality checks**: Compute standard mesh quality metrics (Aspect Ratio, Skewness, Scaled Jacobian, etc.) to verify mesh condition before solving
@@ -21,9 +25,11 @@ Grid Assistant is a graphical workbench for handling CFD (Computational Fluid Dy
 
 ### Key Features
 
-- **Broad input format support** (CGNS, SU2, GMSH, Nastran, Abaqus)
+- **Many input formats → CGNS output** (reads CGNS, SU2, GMSH, Nastran, Abaqus and AFLR UGRID; writes CGNS HDF5/ADF)
 - **Transform tools** (Rotate, Translate, Scale, Mirror, Matrix, Periodic Copy, Turbo Rotation)
 - **Boundary condition merging** (multi-select by name pattern or type)
+- **File merging** (copy zones of one open file into another) and **zone interface creation/deletion**
+- **Mesh check and repair** (Check Repair — open faces, coincident nodes, degenerate and inverted cells, interface mismatches)
 - **Element order elevation** (linear → quadratic)
 - **Mesh quality inspection** (5 metrics, histograms)
 - **Slice tool** (Smooth/Crinkle, live preview)
@@ -48,10 +54,11 @@ Grid Assistant is a graphical workbench for handling CFD (Computational Fluid Dy
 
 ### Installation
 
-1. Run the installer, `GridAssistant_v<version>_Setup.exe`.
-2. Choose an install path in the wizard (default: `C:\Program Files\GridAssistant`).
-3. You may optionally create a desktop shortcut.
-4. `GridAssistant.exe` launches once installation finishes.
+1. Download the installer for the latest version, `GridAssistant_v<version>_Setup.exe`, from [GitHub Releases](https://github.com/clewtech/grid-assistant/releases).
+2. Run the downloaded installer.
+3. Choose an install path in the wizard (default: `C:\Program Files\GridAssistant`).
+4. You may optionally create a desktop shortcut.
+5. `GridAssistant.exe` launches once installation finishes.
 
 > **Note**: On first launch, Windows may show a SmartScreen warning such as "Windows protected your PC." Click **More info → Run anyway** to proceed. This is common for newly distributed applications and stops appearing as the program is used more widely.
 
@@ -63,7 +70,7 @@ Installing a new version over an existing one upgrades it in place at the same l
 
 Grid Assistant's window is made up of the **ribbon**, the **3D viewport**, and **dockable panels**.
 
-![Main window](main-window.png)
+![Main window](media/main-window.png)
 
 ### Ribbon
 
@@ -115,6 +122,7 @@ The `settings.ini` in the same folder stores settings such as the last open/save
 | GMSH | `.msh` |
 | Nastran | `.bdf`, `.nas`, `.fem` |
 | Abaqus | `.inp` |
+| AFLR UGRID | `.ugrid` (`.b8.ugrid`, `.lb8.ugrid`, ...) |
 
 > **⚠️ A note on the `.msh` extension**: file content is auto-detected, so GMSH-format `.msh` files read correctly, but **Fluent `.msh` files cannot currently be read** (the format is recognized, but you'll get an "Unsupported mesh format for reading" error). When opening a `.msh` file, make sure it was exported from GMSH.
 
@@ -125,7 +133,7 @@ The `settings.ini` in the same folder stores settings such as the last open/save
 | CGNS (HDF5) | `.cgns` | Choose "CGNS HDF5" in the save dialog |
 | CGNS (ADF) | `.cgns` | Choose "CGNS ADF" in the save dialog |
 
-> **Note**: SU2, GMSH, Nastran and Abaqus are **read-only** — export (Save) is not supported for them. You cannot use Grid Assistant to convert another format into any of these.
+> **Note**: SU2, GMSH, Nastran, Abaqus and AFLR UGRID are **read-only** — export (Save) is not supported for them. You cannot use Grid Assistant to convert another format into any of these.
 
 ### Opening Files
 
@@ -150,7 +158,20 @@ When reading a file, clearly corrupted data — an empty zone, zero nodes, a mis
 2. Check the Zone/Section/BC structure in the **Model Tree**, and uncheck anything you don't need to hide it in the viewport.
 3. Rotate/pan/zoom with the mouse in the 3D view to inspect the geometry (see Section 6).
 4. Use **Transform** (align/duplicate), **Mesh Ops** (BC cleanup), **Quality** (quality check), and **Slice** (cross-section inspection) as needed.
-5. Save the result in the format you want with **File ▸ Save As**.
+5. Save the result as CGNS (HDF5 or ADF) with **File ▸ Save As**.
+
+### Example: a UGRID mesh to CGNS, with its BCs named
+
+A mesher's output often names its BCs by number only, such as `Surface_1`, `Surface_2`. The video below
+opens an AFLR UGRID wing mesh, names its BCs and saves it as CGNS.
+
+1. **Open** the `.ugrid` file. Boundary Markers in the tree lists `Surface_1` to `Surface_3`.
+2. In the 3D view, **right-click ▸ Rename...** the symmetry plane and call it `symmetry`.
+3. Select `Surface_1` in the tree: its faces (the wing) are highlighted in gold in the 3D view. Right-click ▸ Rename... to `wing`, and the remaining face to `farfield` the same way.
+4. If needed, set each BC's **CGNS BC Type** in Properties.
+5. In **Save As**, choose CGNS HDF5 and save.
+
+<video controls muted playsinline preload="metadata" width="100%" src="media/rename_bct.mp4"></video>
 
 ---
 
@@ -220,13 +241,16 @@ File
  └─ Zone
      ├─ Sections (Elements_t)
      │   └─ Section (name, element type, count)
-     └─ BC Markers (BC_t)
-         └─ BC (name, type)
+     ├─ Boundary Markers (BC_t)
+     │   └─ BC (name, type)
+     └─ Interfaces (ZoneGridConnectivity_t)
+         └─ Interface (name, donor zone)
 Slices                          ← a separate top-level entry, independent of any file
  └─ Slice (name)
 ```
 
 - Checkboxes are **visibility toggles**, applied instantly at the level of a file/zone/section/BC/slice.
+- **Selecting a BC highlights its faces in gold in the 3D view.** Ctrl/Shift selects several at once (across zones and files); selecting any other item clears the highlight. It is independent of the visibility checkboxes.
 - For 3D meshes, **volume section (solid element) wireframes are hidden by default**. Face sections of a 2D mesh are shown by default.
 - A section whose dimensionality doesn't match the mesh's own (e.g. a face section inside a 3D mesh) has no checkbox — its visibility is controlled through the corresponding BC instead.
 
@@ -237,9 +261,39 @@ Slices                          ← a separate top-level entry, independent of a
 | File | Rename..., Remove |
 | Zone | Rename... |
 | Section | Rename... |
-| BC | Rename..., Merge BCs... (selecting several BCs with Ctrl/Shift shows "Merge N Selected BCs...") |
+| BC | Rename..., Merge BCs... (selecting several BCs with Ctrl/Shift shows "Merge N Selected BCs..."), Extract Surface Mesh (3D source) |
+| Interfaces / Interface | Create Interface..., Delete Interface... |
 | Slice | Rename..., Remove |
 | Slices (top level) | Remove All |
+
+### Extracting a Surface Mesh
+
+Right-click a BC of a 3D volume mesh and choose **Extract Surface Mesh** to add just
+those faces to the tree as an independent surface mesh. Selecting several BCs of the
+same zone with Ctrl/Shift extracts them into one mesh. The visibility checkboxes do
+not matter. The source stays as it is; hiding it makes the extracted faces, which lie
+on top of it, easy to see.
+
+The BCs of the surface mesh are its boundary edges. An edge shared with a neighbouring
+marker takes the neighbour's name; an edge with no neighbour takes the original name
+plus a connected-component number, such as `WALL_1`, `WALL_2`. New BCs get the type
+`BCTypeNull`; set it in Properties if needed. High-order faces and nodes are kept.
+Editing is locked while it runs, and Cancel stops it. The result lives in memory
+only: select it and use **Save As** to write it to CGNS. Triangle/quad faces of one
+zone are supported; polyhedral faces are not.
+
+### Creating and Deleting Zone Interfaces
+
+Declares the touching faces between zones as a CGNS interface (`ZoneGridConnectivity_t`). Right-click
+**Interfaces** in the tree and choose **Create Interface...** to open a modeless window.
+
+- Pick one Boundary Marker from each zone under **Zone A / Zone B**, then set the **Name** and **Type**.
+  - **Matching (1:1)** — faces whose nodes match one to one. Node and face matching is validated (nodes are not welded).
+  - **Non-conformal (Abutting)** — faces that touch without matching grids.
+- **Tolerance** is Automatic by default, or enter a value. Validation runs in the background and can be cancelled.
+- Creating the interface moves its two markers out of Boundary Markers into Interfaces (a face is either a marker or an interface, never both). Both directions are created together and written to CGNS.
+- **Delete Interface...** turns the faces back into a `BCTypeNull` marker named `intf_<interface name>`. The original marker name and type are not restored.
+- Names are limited to 27 characters. Solver interpolation and rotor/stator coupling are not generated — set them in the solver.
 
 ### Properties Panel
 
@@ -278,6 +332,10 @@ Reflects the geometry about a chosen plane (YZ/XZ/XY).
 - With **Copy and merge** checked, you designate a symmetry BC and the half model is **welded** into a full one. The mirror plane is then taken not from the origin but from the **average coordinate of the selected symmetry BC's nodes** — if that BC does not actually lie on that plane, the operation is rejected with an error.
 - **Separate zones**: when checked, the original and the mirrored copy are kept as separate zones instead of being welded into one.
 
+The video below mirrors a half-wing mesh with **Plane: ZX-Plane (normal = Y)**, **Copy and merge** and **Symmetry BC: symmetry**. The result is one zone holding the whole wing (`Zone_0_x2`); the `symmetry` BC, now joined to its mirror image, becomes interior and disappears.
+
+<video controls muted playsinline preload="metadata" width="100%" src="media/mirror_copy.mp4"></video>
+
 ### Matrix
 
 Enter a 4×4 homogeneous transform matrix directly (default: identity). Use this for arbitrary transforms that don't fit the standard operations.
@@ -306,6 +364,10 @@ Duplicates a turbomachinery single-passage mesh into a **full 360° annulus**. T
 | Passages in 360° | 2 – 999, default 36 (pre-filled from an automatic estimate based on the first BC pair, editable) |
 | Result | Always closes the loop into a full annulus — rotation direction (+/-) is determined automatically |
 
+The video below opens a single-passage rotor mesh, picks the periodic face pair (`ROTOR_PERIODIC Side 1` / `Side 2`) with **Add Pair** in **Turbo**, and builds the full annulus with Passages in 360° = 36. The zone becomes the full annulus (`rotor35_full`) in the same file.
+
+<video controls muted playsinline preload="metadata" width="100%" src="media/turbo_copy.mp4"></video>
+
 ---
 
 ## 9. Mesh Ops (Home ▸ Mesh Ops)
@@ -326,18 +388,48 @@ Merges several BC markers into one (Home ▸ Mesh Ops ▸ Merge BCs, or select m
 - Name the resulting BC (default `MERGED`); choose whether its type stays "the first checked BC's type" or pick a standard CGNS BCType (BCWall, BCInflow, BCOutflow, BCFarfield, BCSymmetryPlane, etc.)
 - Sections (element data) are unaffected, and the source file is not modified (the merge happens in memory).
 
-### Fix Degenerate
+### Merge Files
 
-Fixes degenerate cells caused by a structured-grid block face collapsing to a line or point (an O-grid axis, a blade tip, a C-grid cut, etc.) — Home ▸ Mesh Ops ▸ Fix Degenerate.
+Copies the zones of one open file into another open file as a **new file** (Home ▸ Mesh Ops ▸ Merge Files).
+In the modeless window, choose the **Source file**, the **Zones to copy** and the file to **Merge into**;
+**Zones of the new file** previews the resulting zones.
 
-1. **Merge coincident nodes** — merges nodes at the same location within a zone. Nodes are not merged across zones.
-2. **Convert cells with repeated nodes** — turns a hex with coincident nodes into a prism (two opposite edges of one face collapsed) or a pyramid (one face collapsed to a point), turns a quad into a tri, and removes boundary faces that collapsed to a line or point.
+- Both input files stay as they are; the result opens in the tree as a new, unsaved file. Use **Save As** to keep it.
+- A zone whose name already exists in the target gets a suffix such as `_2` (shown in the preview). Interfaces
+  between copied zones follow the renames; an interface to a zone that was not copied becomes an `intf_<name>`
+  marker (noted in the Log).
+- Files of a different dimension (2D ↔ 3D) are not offered as targets.
 
-- **Merge tolerance**: defaults to the zone's bounding-box diagonal × 1e-10. You may enter a value directly instead.
-- **Keep apart**: nodes belonging to a checked marker are only merged with nodes from that same marker. Use this for faces that share coordinates but must stay distinct, such as the two sides of a C-grid cut.
-- When finished, it reports the number of nodes merged, cells converted, and faces removed. A marker whose boundary faces all collapsed to nothing is removed, and its name is reported. Shapes that don't match a known pattern are left unchanged; only their count is reported.
-- This changes the mesh in memory (the source file is untouched) — export the result to keep it. Compare the *Degenerate* count in Quality before and after.
+### Check Repair
 
+Select the mesh in the tree and press **Home ▸ Mesh Ops ▸ Check Repair**, or right-click
+the file node and choose **Mesh Check & Repair...**. The window is modeless, so you can
+rotate and zoom the 3D view while looking at the results.
+
+1. **Run Check** — checks connectivity, open and non-manifold faces, coincident nodes,
+   collapsed faces and cells, zero and negative volumes, warped quads, and zone-interface
+   mismatches in the background.
+2. Expand a result kind and select an entity row: the node, face or cell outline is
+   highlighted in the 3D view. Double-click a row to move and zoom to it, keeping the
+   current view direction. Zoom back out with the wheel as usual, or press F / Fit for the
+   whole mesh.
+3. **Merge coincident nodes**, **Convert cells with repeated nodes** and **Reverse inverted
+   cell orientation** are enabled only when the check result offers that safe repair.
+   **Apply Repair** re-runs the check automatically. Orientation repair flips only the
+   cells whose parts all agree that they are inverted; warped or degenerate cells are
+   left alone.
+
+- **Automatic tolerance** uses a default tolerance scaled to the mesh. Uncheck it to enter
+  a value.
+- **Keep marker sides apart** keeps the nodes of the selected markers from merging with
+  coincident nodes of another face. Use it for faces that share coordinates but must stay
+  apart, such as the two sides of a C-grid cut.
+- While a check runs, the top of the window and the status bar show the current stage (connectivity,
+  nodes, cells, face matching, boundary faces, interfaces) and the zone; the Log records the start and the
+  result (errors, warnings, time taken). A mesh of several million cells can take tens of seconds;
+  **Cancel** stops it.
+- Checking never changes the mesh. Repair changes the mesh in memory; the source file is
+  untouched. Export the result to keep it.
 ---
 
 ## 10. Quality Inspection (Home ▸ Tools ▸ Quality)
@@ -354,6 +446,14 @@ Clicking **Run Quality** computes metrics for the currently selected mesh and sw
 
 > Quality results are provided only as a histogram/statistics — **they are not shown as colors in the 3D view.**
 
+**Right-click** the chart or the Statistics box to take the results out (enabled once a metric has run).
+
+| Menu | What it does |
+|---|---|
+| **Copy Chart** | Copies the chart to the clipboard at twice the on-screen resolution — paste straight into a report or slide |
+| **Save Chart as PNG...** | Saves `<mesh name>_<metric>.png` (starting in the folder the 3D view's Capture last used) |
+| **Copy Statistics** | Copies mesh name, metric, Min/Max/Avg/Cells and the per-bin cell counts as tab-separated text — pastes into a spreadsheet as a table |
+
 ---
 
 ## 11. Slice Tool (Home ▸ Tools ▸ Slice)
@@ -364,11 +464,13 @@ Cuts the mesh with a plane to reveal the interior. The dialog is **modeless** �
 |---|---|
 | Origin (X/Y/Z) | The center of the geometry currently visible on screen |
 | Normal (X/Y/Z) | (1, 0, 0) — the X/Y/Z buttons snap it to an axis |
+| Cut targets | All meshes (including files opened later) — uncheck to pick the files/zones to cut |
 | Crinkle checkbox | Off (default: Smooth) |
 
 - **Smooth**: computes the actual intersection curve between the plane and each cell (hex/wedge/pyramid are decomposed into tets before cutting). The actual cell-boundary lines are drawn on the cut surface as well.
 - **Crinkle**: shows entire cells that the plane passes through, unmodified (a cell-level cut, not a smooth cut line).
 - If the normal vector is left at (0,0,0), the slice is not created and a "Normal vector is zero" warning is shown instead.
+- 2D meshes are never cut.
 
 A created slice is added under the **Slices** entry in the tree (it isn't tied to a specific file — it cuts across every open mesh); it can be renamed or removed, and its Mode can be changed later from the Properties panel. Existing slices are recomputed automatically when a mesh is reloaded or a Transform is applied.
 
@@ -465,7 +567,7 @@ This software includes Qt 6, SARibbon, Qt Advanced Docking System, Dear ImGui, I
 
 ---
 
-**Document version**: 1.1
-**Software version**: Grid Assistant 0.8.2
-**Last updated**: 2026-09-20
+**Document version**: 1.2\
+**Software version**: Grid Assistant 0.9.1\
+**Last updated**: 2026-10-02\
 **Developed by**: [CLEW, Inc.](https://www.clew.tech)

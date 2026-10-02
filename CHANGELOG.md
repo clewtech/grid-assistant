@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.9.1] - 2026-10-02
+
+- **Mesh adaptation** (Adapt Mesh): refines a tetra/prism hybrid mesh from a
+  solution file, in 2D and 3D, with a preview before committing to a run.
+- **Merge Files** and **zone interfaces** (matching or non-conformal), from
+  the tree's right-click menu.
+- **Extract Surface Mesh**, and Mesh Check & Repair can now fix
+  negative-volume (inverted) cells and shows its progress on large meshes.
+- Reads AFLR UGRID (`.ugrid`) files.
+- Properties shows what a mesh is made of (element types by share of total).
+- Zooming in no longer makes the mesh disappear.
+- Right-click the Quality chart or Statistics to copy or save it.
+- Linux: added a `.deb` package with a self-contained bundle.
+- Many dialog-sizing and smaller UI fixes.
+
 ## [0.7.2] - 2026-09-17
 
 Initial public release.
