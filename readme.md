@@ -19,6 +19,7 @@ naming, and export the CGNS file your solver actually wants.
   copy and export
 - Mesh Check & Repair, with a negative-volume orientation fix
 - Mesh adaptation (tetra/prism refinement from a solution field, 2D and 3D)
+- Extrude a 2D mesh or a boundary into a new volume mesh
 - Merge Files, and zone interfaces (matching or non-conformal)
 - Transform tools: rotate, translate, scale, mirror, transform matrix,
   turbomachinery periodic copy

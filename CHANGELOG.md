@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.3] - 2026-10-15
+
+- **Extrude**: sweep a 2D mesh, or a boundary, into a new volume mesh.
+- **Add Slice** places the cut plane with a gizmo in the 3D view.
+- Fixed tree/list checkboxes sometimes rendering blank.
+- Smaller UI fixes and improvements.
+
 ## [0.9.1] - 2026-10-02
 
 - **Mesh adaptation** (Adapt Mesh): refines a tetra/prism hybrid mesh from a
