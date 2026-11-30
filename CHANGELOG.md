@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.11.3] - 2026-12-01
+
+- Improved UI styling and mesh quality charts.
+
 ## [0.10.3] - 2026-10-15
 
 - **Extrude**: sweep a 2D mesh, or a boundary, into a new volume mesh.
