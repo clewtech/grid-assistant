@@ -2,16 +2,15 @@
 title: "Grid Assistant User Manual"
 summary: "Open, inspect, transform/duplicate, and export CFD mesh files to a solver-ready format"
 category: user_guide
-date: 2026-10-02
+date: 2026-12-03
 order: 3
 ---
 ## 1. Overview
 
 ### What is Grid Assistant?
 
-Grid Assistant is a graphical workbench for handling CFD (Computational Fluid Dynamics) meshes. **"Any format in, CGNS out."** — its purpose is to open mesh files in a variety of formats, inspect them, transform/duplicate them, and export them to the neutral CGNS format.
+Grid Assistant is a CGNS viewer and graphical workbench for handling CFD (Computational Fluid Dynamics) meshes. **"From mesh to solver-ready CGNS."** — its purpose is to open mesh files in a variety of formats, inspect them, transform/duplicate them, and export them to the neutral CGNS format.
 
-> **It does not generate meshes.** Grid Assistant is a tool for working with meshes that already exist — it is not a mesher that creates new ones.
 
 ### Use Cases
 
@@ -81,9 +80,9 @@ Grid Assistant's window is made up of the **ribbon**, the **3D viewport**, and *
 
 The 3D view in the center is a fixed panel that is always shown, with an icon toolbar above it:
 
-- **View presets**: Fit view, Isometric, Zoom area, View +X/-X/+Y/-Y/+Z/-Z
+- **View presets**: Fit view, Isometric, Zoom area, View from +X/-X/+Y/-Y/+Z/-Z (the camera stands on that side, so View from +X has +X pointing out of the screen), Rotate view left/right (90° about the screen centre), Parallel projection (on/off; off is perspective)
 - **Render mode**: Wireframe, Surface, Surface with edges
-- **Display**: Scale bar, Origin axes
+- **Display**: Scale bar, Origin axes, Rotation centre (on by default: while you rotate, a small sphere of X/Y/Z rings marks the point the view turns about; wheel zooms and pans move it, F puts it back on the model centre)
 
 ### Dockable Panels
 
@@ -122,9 +121,9 @@ The `settings.ini` in the same folder stores settings such as the last open/save
 | GMSH | `.msh` |
 | Nastran | `.bdf`, `.nas`, `.fem` |
 | Abaqus | `.inp` |
-| AFLR UGRID | `.ugrid` (`.b8.ugrid`, `.lb8.ugrid`, ...) |
+| AFLR UGRID | `.ugrid` (`.b8.ugrid`, `.lb8.ugrid`, Fortran `.r8.ugrid`, `.lr8.ugrid`, ...) |
 
-> **⚠️ A note on the `.msh` extension**: file content is auto-detected, so GMSH-format `.msh` files read correctly, but **Fluent `.msh` files cannot currently be read** (the format is recognized, but you'll get an "Unsupported mesh format for reading" error). When opening a `.msh` file, make sure it was exported from GMSH.
+> **A note on the `.msh` extension**: Grid Assistant reads `.msh` files as GMSH. **Fluent `.msh` is not supported.** Make sure the file was exported in GMSH format.
 
 ### Supported Output Formats (Save As)
 
@@ -133,7 +132,7 @@ The `settings.ini` in the same folder stores settings such as the last open/save
 | CGNS (HDF5) | `.cgns` | Choose "CGNS HDF5" in the save dialog |
 | CGNS (ADF) | `.cgns` | Choose "CGNS ADF" in the save dialog |
 
-> **Note**: SU2, GMSH, Nastran, Abaqus and AFLR UGRID are **read-only** — export (Save) is not supported for them. You cannot use Grid Assistant to convert another format into any of these.
+> **Note**: SU2, GMSH, Nastran, Abaqus and AFLR UGRID are supported for input only. Use CGNS to save zone interfaces.
 
 ### Opening Files
 
@@ -179,22 +178,28 @@ opens an AFLR UGRID wing mesh, names its BCs and saves it as CGNS.
 
 ### Mouse
 
+The mouse controls follow the Workbench mode of Ansys CFX-Pre.
+
 | Action | Function |
-|---|---|
-| Left-button drag | Orbit |
-| Middle-button drag, or Shift + left-button drag | Pan |
-| Wheel scroll | Zoom — zooms toward the **surface** under the cursor, and that point becomes the new orbit center |
-| `Ctrl` + wheel scroll | **Clip view** — cuts into the model from the front to reveal the interior (e.g. boundary layers). While clipped, `Clipped NN%` is shown in the bottom-left corner; press `F` to restore the full model |
-| Left-click (viewport-corner direction indicator) | Switches the view to look down that axis |
-| Right-click (on a BC) | BC context menu (Rename / Hide / Show All Faces) |
+|--------|----------|
+| Left-button drag, or middle-button drag | Rotate (orbit) |
+| `Ctrl` + middle-button drag, or `Shift` + left-button drag | Pan |
+| `Shift` + middle-button drag | Continuous zoom (drag down to zoom in) |
+| Right-button drag | Zoom to a box |
+| Wheel scroll | Zoom — toward the **surface** under the cursor, and that point becomes the rotation centre |
+| `Ctrl` + wheel scroll | Roll the picture clockwise / counter-clockwise (15° per notch) |
+| `Shift` + wheel scroll | Tilt about the screen's horizontal axis (15° per notch) |
+| Left or middle click (on the surface) | Makes that point the rotation centre and brings it to the middle of the view. A click on empty space changes nothing |
+| Left click (orientation triad in the viewport corner) | Look along that axis |
+| Right click (on a BC) | BC context menu (Rename / Extract Surface Mesh / Extrude Surface... / Hide / Show All Faces; Extract and Extrude on 3D meshes) |
 
 ### Keyboard (while the 3D view has focus)
 
 | Key | Function |
 |---|---|
-| `F` | Fit view — also clears any `Ctrl`+wheel clip |
+| `F` | Fit view |
 | `O` | Toggle perspective/orthographic projection |
-| `X` / `Y` / `Z` | View along that axis (Shift for the opposite direction) |
+| `X` / `Y` / `Z` | View from the + side of that axis (Shift for the - side) |
 | `I` | Isometric view |
 | `Esc` | Cancel a rubber-band zoom or an in-progress ruler measurement |
 
@@ -250,7 +255,7 @@ Slices                          ← a separate top-level entry, independent of a
 ```
 
 - Checkboxes are **visibility toggles**, applied instantly at the level of a file/zone/section/BC/slice.
-- **Selecting a BC highlights its faces in gold in the 3D view.** Ctrl/Shift selects several at once (across zones and files); selecting any other item clears the highlight. It is independent of the visibility checkboxes.
+- **Selecting a BC highlights its faces in gold in the 3D view.** Ctrl/Shift selects several at once (across zones and files); selecting any other item clears the highlight. Right-clicking one of the selected BCs and choosing Hide or Show applies the action to the whole selection. It is independent of direct visibility-checkbox changes.
 - For 3D meshes, **volume section (solid element) wireframes are hidden by default**. Face sections of a 2D mesh are shown by default.
 - A section whose dimensionality doesn't match the mesh's own (e.g. a face section inside a 3D mesh) has no checkbox — its visibility is controlled through the corresponding BC instead.
 
@@ -258,10 +263,10 @@ Slices                          ← a separate top-level entry, independent of a
 
 | Target | Menu |
 |---|---|
-| File | Rename..., Remove |
-| Zone | Rename... |
+| File | Rename..., Remove, Extrude Mesh... (a 2D mesh with one zone) |
+| Zone | Rename..., Extrude Mesh... (2D mesh) |
 | Section | Rename... |
-| BC | Rename..., Merge BCs... (selecting several BCs with Ctrl/Shift shows "Merge N Selected BCs..."), Extract Surface Mesh (3D source) |
+| BC | Rename..., Merge BCs... (selecting several BCs with Ctrl/Shift shows "Merge N Selected BCs..."), Extract Surface Mesh, Extrude Surface... (3D source), Hide / Show (applies to a Ctrl/Shift selection), Show All Faces |
 | Interfaces / Interface | Create Interface..., Delete Interface... |
 | Slice | Rename..., Remove |
 | Slices (top level) | Remove All |
@@ -282,6 +287,44 @@ Editing is locked while it runs, and Cancel stops it. The result lives in memory
 only: select it and use **Save As** to write it to CGNS. Triangle/quad faces of one
 zone are supported; polyhedral faces are not.
 
+### Extrude
+
+Sweeps a 2D mesh, or one BC of a 3D mesh, into a **new volume mesh** by moving or
+turning it. The result is added to the tree as a new document; the source stays as it is.
+
+- **2D mesh**: right-click the file (when it has one zone) or a zone ▸ **Extrude Mesh...**
+- **One BC of a 3D mesh**: right-click the BC ▸ **Extrude Surface...** One BC at a time;
+  to extrude several faces together, merge them first with **Merge BCs**. For example,
+  a periodic face can be turned about the axis on its own.
+
+The dialog sets the sweep.
+
+| | Translate | Rotate |
+|---|---|---|
+| Direction | Direction (x, y, z), X/Y/Z buttons | Axis origin + Axis direction, X/Y/Z buttons |
+| Amount | Distance | Angle (right-hand rule about the axis; negative turns the other way; under 360°) |
+
+- **Divisions** is the number of layers. **Spacing** is Uniform or Geometric; with Geometric
+  each layer is **Ratio** times the previous one. The dialog shows the first and last layer
+  (an angle when rotating).
+- **Start BC / End BC**: name and CGNS type of the BCs on the source faces and on the last
+  layer. Defaults are `extrude_start` and `extrude_end`; a name that a source BC already has
+  turns OK off.
+- **Side BCs**: each boundary-edge BC of a 2D mesh becomes a side BC of the same name and type
+  (an `inlet` line becomes an `inlet` face). Boundary edges in no BC go to `extrude_side`.
+  When a BC of a 3D mesh is extruded, the sides take the names of the BCs that bordered it
+  (a periodic face gives `HUB`, `SHROUD`, `INLET`, `OUTLET`).
+- Linear triangles become prisms (PENTA_6), and linear quads become hexahedra (HEXA_8).
+  Quadratic order is preserved: TRI_6 becomes PENTA_18, QUAD_8 becomes HEXA_20, and
+  QUAD_9 becomes HEXA_27. Quadratic boundary curves also produce quadratic side faces.
+  Cells are oriented automatically, so every volume is positive.
+- The result is named `<source>_extruded` (`<source>_<BC>_extruded` for a BC) and lives in
+  memory: use **Save As** to write it to CGNS.
+
+Refused, with the reason, after it runs: nodes on the rotation axis, a sweep direction that
+lies in the faces so they get no thickness (such as moving a planar 2D mesh within its own
+plane), mixed linear/quadratic input, incompatible quadratic families, polyhedral meshes.
+
 ### Creating and Deleting Zone Interfaces
 
 Declares the touching faces between zones as a CGNS interface (`ZoneGridConnectivity_t`). Right-click
@@ -297,7 +340,7 @@ Declares the touching faces between zones as a CGNS interface (`ZoneGridConnecti
 
 ### Properties Panel
 
-Selecting an item in the tree shows its name, type, element count, coordinate range (X/Y/Z `[min, max]`, Δ), and so on in the Properties panel. Selecting an individual **Boundary Marker (BC_t)** lets you assign a **CGNS BC Type** from a dropdown, which is then written to `BCType_t` on CGNS export. Selecting a **Slice** shows its Origin/Normal and lets you **change Mode (Smooth/Crinkle) right in this panel** (it recomputes immediately).
+Selecting an item in the tree shows its name, type, element count, coordinate range (X/Y/Z `[min, max]`, Δ), and so on in the Properties panel. A BC also shows its **Area** — or its **Length** on a 2D mesh; second-order elements are measured through their mid-side nodes, so curved faces count as curved. Selecting an individual **Boundary Marker (BC_t)** lets you assign a **CGNS BC Type** from a dropdown, which is then written to `BCType_t` on CGNS export. Selecting a **Slice** shows its Origin/Normal and lets you **change Mode (Smooth/Crinkle) right in this panel** (it recomputes immediately).
 
 ---
 
@@ -387,6 +430,7 @@ Merges several BC markers into one (Home ▸ Mesh Ops ▸ Merge BCs, or select m
 - **Check by type**: check items in bulk by BC type
 - Name the resulting BC (default `MERGED`); choose whether its type stays "the first checked BC's type" or pick a standard CGNS BCType (BCWall, BCInflow, BCOutflow, BCFarfield, BCSymmetryPlane, etc.)
 - Sections (element data) are unaffected, and the source file is not modified (the merge happens in memory).
+- The window is modeless: the 3D view stays usable while BCs are checked. Edits made meanwhile are followed (BCs stay checked by name); a BC that no longer exists when OK is pressed stops the merge and asks you to pick again.
 
 ### Merge Files
 
@@ -440,7 +484,7 @@ Clicking **Run Quality** computes metrics for the currently selected mesh and sw
 |---|---|
 | **Aspect Ratio** | The cell's aspect ratio (higher means more elongated/distorted) |
 | **Skewness** | The cell's skewness (0–1, higher is worse) |
-| **Scaled Jacobian** | A shape-distortion metric for the cell (0–1, lower is worse) |
+| **Scaled Jacobian** | Cell shape distortion (at most 1, lower is worse). Negative values (inverted cells) are grouped in a single red bar (`<0`) |
 | **Volume Check** | Presence of negative volume (inverted cells) — shown as a bar of normal vs. negative cell counts |
 | **Non-Orthogonality** | Non-orthogonality of interior faces (0–90°, higher is worse) |
 
@@ -458,7 +502,7 @@ Clicking **Run Quality** computes metrics for the currently selected mesh and sw
 
 ## 11. Slice Tool (Home ▸ Tools ▸ Slice)
 
-Cuts the mesh with a plane to reveal the interior. The dialog is **modeless** — you can keep working in the 3D view while it's open, and the preview updates immediately as you change values.
+Cuts the mesh with a plane to reveal the interior. The dialog is **modeless** — you can keep working in the 3D view while it's open — and the 3D view shows a translucent plane with a **gizmo** on it: drag an arrow to move the plane, drag a ring to turn its normal. The dialog's Origin/Normal boxes and the gizmo follow each other. The cut is computed once, on **OK**; Cancel, closing the dialog, or `Esc` in the 3D view creates nothing.
 
 | Field | Default |
 |---|---|
@@ -469,7 +513,8 @@ Cuts the mesh with a plane to reveal the interior. The dialog is **modeless** �
 
 - **Smooth**: computes the actual intersection curve between the plane and each cell (hex/wedge/pyramid are decomposed into tets before cutting). The actual cell-boundary lines are drawn on the cut surface as well.
 - **Crinkle**: shows entire cells that the plane passes through, unmodified (a cell-level cut, not a smooth cut line).
-- If the normal vector is left at (0,0,0), the slice is not created and a "Normal vector is zero" warning is shown instead.
+- If the normal is (0,0,0), the plane and gizmo disappear and **OK is disabled** until a non-zero normal is entered.
+- Values set with the gizmo show 4 decimals (Origin) or 6 (Normal) in the boxes, but the plane uses them unrounded.
 - 2D meshes are never cut.
 
 A created slice is added under the **Slices** entry in the tree (it isn't tied to a specific file — it cuts across every open mesh); it can be renamed or removed, and its Mode can be changed later from the Properties panel. Existing slices are recomputed automatically when a mesh is reloaded or a Transform is applied.
@@ -531,7 +576,7 @@ Some distributions (builds with usage-statistics collection enabled) have a **"S
 
 **Cause**: Inverted cells — most likely a problem introduced during mesh generation.
 
-**Fix**: Re-check the affected region in your original mesh-generation tool. Grid Assistant does not generate meshes, so it has no feature to fix an inverted cell itself.
+**Fix**: Run **Mesh Ops ▸ Check Repair**. Cells that are only wound the wrong way can be fixed with **Reverse inverted cell orientation**. Twisted or degenerate cells are left as they are, so re-check that region in your original mesh-generation tool.
 
 ---
 
@@ -563,11 +608,11 @@ Grid Assistant is **Freeware** and free to use. The software may not be modified
 
 ### Third-Party Components
 
-This software includes Qt 6, SARibbon, Qt Advanced Docking System, Dear ImGui, ImGuizmo, spdlog, CGNS, HDF5, and zlib, each under its own license.
+This software includes Qt 6, SARibbon, QWindowKit, Qt Advanced Docking System, MMG, Dear ImGui, ImGuizmo, nanoflann, spdlog, CGNS, HDF5, and zlib, each under its own license.
 
 ---
 
 **Document version**: 1.2\
-**Software version**: Grid Assistant 0.9.1\
-**Last updated**: 2026-10-02\
+**Software version**: Grid Assistant 0.11.3\
+**Last updated**: 2026-12-03\
 **Developed by**: [CLEW, Inc.](https://www.clew.tech)

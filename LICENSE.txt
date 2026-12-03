@@ -20,10 +20,11 @@ LIABILITY ARISING FROM THE USE OF THE SOFTWARE.
 Third-Party Components
 ----------------------
 This software includes third-party components, each of which remains under
-its own license: Qt 6, SARibbon, Qt Advanced Docking System, Dear ImGui,
-ImGuizmo, spdlog, fmt, CGNS, HDF5, zlib, szip, Tabler Icons.
+its own license: Qt 6, SARibbon, QWindowKit, Qt Advanced Docking System,
+MMG, Dear ImGui, ImGuizmo, nanoflann, spdlog, fmt, CGNS, HDF5, zlib, szip,
+Tabler Icons.
 
-Qt 6 and the Qt Advanced Docking System are used under the GNU Lesser
+Qt 6, the Qt Advanced Docking System and MMG are used under the GNU Lesser
 General Public License. The full license texts are in
 THIRD-PARTY-LICENSES.txt, alongside this file. Nothing in this notice
 restricts the rights those licenses grant you — where they conflict, those

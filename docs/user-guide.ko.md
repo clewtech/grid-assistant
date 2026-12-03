@@ -2,16 +2,15 @@
 title: "Grid Assistant 사용자 매뉴얼"
 summary: "CFD 격자 파일을 열고, 검사하고, 변환·복제하고, 솔버용 형식으로 내보내는 방법"
 category: user_guide
-date: 2026-10-02
+date: 2026-12-03
 order: 3
 ---
 ## 1. 개요
 
 ### Grid Assistant란?
 
-Grid Assistant는 CFD(전산유체역학) 격자를 다루는 그래픽 워크벤치입니다. **"Any format in, CGNS out."** — 다양한 형식의 격자 파일을 불러와 검사하고, 변환·복제하고, 중립포맷 (CGNS) 형식으로 내보내는 것이 목적입니다.
+Grid Assistant는 CFD(전산유체역학) 격자를 다루는 CGNS 뷰어이자 그래픽 워크벤치입니다. **"From mesh to solver-ready CGNS."** — 다양한 형식의 격자 파일을 불러와 검사하고, 변환·복제하고, 중립포맷 (CGNS) 형식으로 내보내는 것이 목적입니다.
 
-> **격자 생성 기능은 없습니다.** Grid Assistant는 이미 만들어진 격자를 다루는 도구이며, 새 격자를 생성하는 메셔(mesher)가 아닙니다.
 
 ### 이런 경우에 사용합니다.
 
@@ -81,9 +80,9 @@ Grid Assistant의 화면은 크게 **리본 메뉴**, **3D 뷰포트**, **도킹
 
 화면 중앙의 3D 뷰가 항상 표시되는 고정 패널이며, 그 위에 아이콘 툴바가 있습니다:
 
-- **뷰 프리셋**: Fit view, Isometric, Zoom area, View +X/-X/+Y/-Y/+Z/-Z
+- **뷰 프리셋**: Fit view, Isometric, Zoom area, View from +X/-X/+Y/-Y/+Z/-Z (카메라가 그 축 쪽에 서므로 View from +X 에서는 +X 가 화면 밖으로 나옴), 화면 기준 90° 왼쪽/오른쪽 회전, 직교 투영 켜기/끄기 (끄면 원근)
 - **렌더 모드**: Wireframe, Surface, Surface with edges
-- **표시**: Scale bar, Origin axes
+- **표시**: Scale bar, Origin axes, Rotation centre (기본 켜짐: 회전하는 동안 회전 중심에 X/Y/Z 원으로 된 작은 구가 보임. 휠 줌·팬을 하면 중심이 옮겨 가고, F 를 누르면 모델 중심으로 돌아감)
 
 ### 도킹 패널
 
@@ -122,9 +121,9 @@ Grid Assistant의 화면은 크게 **리본 메뉴**, **3D 뷰포트**, **도킹
 | GMSH | `.msh` |
 | Nastran | `.bdf`, `.nas`, `.fem` |
 | Abaqus | `.inp` |
-| AFLR UGRID | `.ugrid` (`.b8.ugrid`, `.lb8.ugrid` 등) |
+| AFLR UGRID | `.ugrid` (`.b8.ugrid`, `.lb8.ugrid`, Fortran 형식 `.r8.ugrid`, `.lr8.ugrid` 등) |
 
-> **⚠️ `.msh` 확장자 주의**: 파일 내용을 자동으로 판별하여 GMSH 형식은 정상적으로 읽지만, **Fluent `.msh` 파일은 현재 읽을 수 없습니다** (형식은 인식되지만 "Unsupported mesh format for reading" 오류가 발생합니다). `.msh` 파일을 열 때는 GMSH로 내보낸 파일인지 확인하세요.
+> **`.msh` 확장자 주의**: Grid Assistant는 `.msh`를 GMSH 파일로 읽습니다. **Fluent `.msh`는 지원하지 않습니다.** 같은 확장자라도 GMSH 형식으로 내보낸 파일인지 확인하세요.
 
 ### 지원 출력 형식 (Save As)
 
@@ -133,7 +132,7 @@ Grid Assistant의 화면은 크게 **리본 메뉴**, **3D 뷰포트**, **도킹
 | CGNS (HDF5) | `.cgns` | 저장 대화상자에서 "CGNS HDF5" 선택 |
 | CGNS (ADF) | `.cgns` | 저장 대화상자에서 "CGNS ADF" 선택 |
 
-> **참고**: SU2, GMSH, Nastran, Abaqus, AFLR UGRID는 **읽기만 지원**하며 내보내기(Save)는 지원하지 않습니다. 다른 형식에서 이 형식들로 변환하는 용도로는 사용할 수 없습니다.
+> **참고**: SU2, GMSH, Nastran, Abaqus, AFLR UGRID는 입력 형식으로만 지원합니다. zone interface를 저장하려면 CGNS를 사용하세요.
 
 ### 파일 열기
 
@@ -179,28 +178,34 @@ Grid Assistant의 화면은 크게 **리본 메뉴**, **3D 뷰포트**, **도킹
 
 ### 마우스
 
+마우스 조작은 Ansys CFX-Pre 의 Workbench 모드와 같습니다.
+
 | 동작 | 기능 |
 |------|------|
-| 왼쪽 버튼 드래그 | 회전 (Orbit) |
-| 가운데 버튼 드래그, 또는 Shift + 왼쪽 버튼 드래그 | 이동 (Pan) |
+| 왼쪽 버튼 드래그, 또는 가운데 버튼 드래그 | 회전 (Orbit) |
+| `Ctrl` + 가운데 버튼 드래그, 또는 `Shift` + 왼쪽 버튼 드래그 | 이동 (Pan) |
+| `Shift` + 가운데 버튼 드래그 | 연속 확대/축소 (아래로 끌면 확대) |
+| 오른쪽 버튼 드래그 | 영역 확대 (끌어서 그린 사각형 크기로) |
 | 휠 스크롤 | 확대/축소 (Zoom) — 커서가 가리키는 **표면**을 중심으로 확대되고, 그 지점이 회전 중심이 됩니다 |
-| `Ctrl` + 휠 스크롤 | **단면 보기** — 앞쪽부터 모델을 잘라 속(경계층 등)을 봅니다. 잘린 상태면 화면 좌하단에 `Clipped NN%` 가 표시되며 `F` 로 원래대로 돌아갑니다 |
+| `Ctrl` + 휠 스크롤 | 화면을 시계/반시계 방향으로 회전 (한 칸에 15°) |
+| `Shift` + 휠 스크롤 | 화면의 가로축 둘레로 기울이기 (한 칸에 15°) |
+| 왼쪽 또는 가운데 버튼 클릭 (표면 위) | 그 지점을 회전 중심으로 지정하고 화면 가운데로 옮깁니다. 빈 곳을 클릭하면 바뀌지 않습니다 |
 | 왼쪽 버튼 클릭 (뷰포트 모서리 방향 표시기) | 해당 축 방향으로 시점 전환 |
-| 오른쪽 버튼 클릭 (BC 위) | BC 우클릭 메뉴 (Rename / Hide / Show All Faces) |
+| 오른쪽 버튼 클릭 (BC 위) | BC 우클릭 메뉴 (Rename / Extract Surface Mesh / Extrude Surface... / Hide / Show All Faces — Extract·Extrude 는 3D 격자) |
 
 ### 키보드 (3D 뷰에 포커스가 있을 때)
 
 | 키 | 기능 |
 |----|------|
-| `F` | 전체 보기 (Fit view) — `Ctrl`+휠 단면도 함께 해제 |
+| `F` | 전체 보기 (Fit view) |
 | `O` | 원근/직교 투영법 전환 |
-| `X` / `Y` / `Z` | 해당 축 방향 시점 (Shift 누르면 반대 방향) |
+| `X` / `Y` / `Z` | 해당 축의 + 쪽에서 본 시점 (Shift 누르면 - 쪽) |
 | `I` | 등각 투상 뷰 (Isometric) |
 | `Esc` | 영역 확대·거리 재기 종료 |
 
 ### 뷰포트 툴바
 
-3D 뷰 위쪽 아이콘 툴바에서 위 기능 중 자주 쓰는 것(뷰 프리셋, 렌더 모드)을 버튼으로도 사용할 수 있습니다.
+3D 뷰 위쪽 아이콘 툴바에서 위 기능 중 자주 쓰는 것(뷰 프리셋, 화면 회전, 직교 투영, 렌더 모드)을 버튼으로도 사용할 수 있습니다.
 
 ### 거리 재기 (Ruler)
 
@@ -250,7 +255,7 @@ Slices                          ← 파일과 무관한 별도 최상위 항목
 ```
 
 - 체크박스는 **가시성 토글**입니다 (파일/Zone/Section/BC/Slice 단위, 즉시 반영).
-- **BC를 선택하면 3D 뷰에서 해당 면이 금색으로 강조**됩니다. Ctrl/Shift로 여러 개(다른 zone·파일 포함)를 함께 고를 수 있고, 다른 항목을 선택하면 강조가 풀립니다. 체크박스(보이기/숨기기)와는 별개입니다.
+- **BC를 선택하면 3D 뷰에서 해당 면이 금색으로 강조**됩니다. Ctrl/Shift로 여러 개(다른 zone·파일 포함)를 함께 고를 수 있고, 다른 항목을 선택하면 강조가 풀립니다. 선택된 BC 중 하나를 우클릭해 Hide 또는 Show를 고르면 선택 전체에 적용됩니다. 체크박스를 직접 바꾸는 동작과는 별개입니다.
 - 3D 격자에서는 **볼륨 Section(체적 요소)의 와이어프레임이 기본적으로 숨김** 상태입니다. 2D 격자의 면(Section)은 기본적으로 표시됩니다.
 - 격자 차원과 맞지 않는 하위 차원 Section(예: 3D 격자의 면 Section)은 체크박스가 없으며, 해당 영역의 표시 여부는 대응하는 BC로 제어합니다.
 
@@ -258,10 +263,10 @@ Slices                          ← 파일과 무관한 별도 최상위 항목
 
 | 대상 | 메뉴 |
 |------|------|
-| 파일 | Rename..., Remove |
-| Zone | Rename... |
+| 파일 | Rename..., Remove, Extrude Mesh... (zone 이 하나인 2D 격자) |
+| Zone | Rename..., Extrude Mesh... (2D 격자) |
 | Section | Rename... |
-| BC | Rename..., Merge BCs... (여러 BC를 Ctrl/Shift로 다중 선택하면 "Merge N Selected BCs..."), Extract Surface Mesh (3D 원본) |
+| BC | Rename..., Merge BCs... (여러 BC를 Ctrl/Shift로 다중 선택하면 "Merge N Selected BCs..."), Extract Surface Mesh, Extrude Surface... (3D 원본), Hide / Show (Ctrl/Shift 선택 전체에 적용), Show All Faces |
 | Interfaces / Interface | Create Interface..., Delete Interface... |
 | Slice | Rename..., Remove |
 | Slices (최상위) | Remove All |
@@ -280,6 +285,40 @@ Slices                          ← 파일과 무관한 별도 최상위 항목
 결과는 메모리에만 존재합니다. 필요하면 결과를 선택하고 **Save As**로 CGNS에 저장하세요.
 현재는 같은 zone의 삼각형/사각형 면을 지원하며 polyhedral 면은 지원하지 않습니다.
 
+### 압출 (Extrude)
+
+2D 격자나 3D 격자의 BC 면 하나를 밀거나 돌려서 **새 볼륨 격자**를 만듭니다.
+결과는 새 문서로 트리에 추가되고 원본은 그대로 남습니다.
+
+- **2D 격자**: 파일(zone 이 하나일 때) 또는 zone 을 우클릭 ▸ **Extrude Mesh...**
+- **3D 격자의 BC 면**: BC 를 우클릭 ▸ **Extrude Surface...** 한 번에 BC 하나만 압출합니다.
+  여러 면을 함께 압출하려면 먼저 **Merge BCs** 로 하나로 합치세요.
+  예를 들어 periodic 면 하나를 축 둘레로 돌려 따로 압출할 수 있습니다.
+
+대화상자에서 방식을 고릅니다.
+
+| 항목 | Translate (병진) | Rotate (회전) |
+|---|---|---|
+| 방향 | Direction (x, y, z), X/Y/Z 버튼 | Axis origin + Axis direction, X/Y/Z 버튼 |
+| 크기 | Distance | Angle (축에 대한 오른손 법칙, 음수는 반대 방향, ±360° 미만) |
+
+- **Divisions**: 층 수입니다. **Spacing** 은 Uniform(균등) 또는 Geometric(비율) 이며, Geometric 은
+  다음 층이 이전 층의 **Ratio** 배입니다. 대화상자에 첫 층과 마지막 층 두께(회전은 각도)가 표시됩니다.
+- **Start BC / End BC**: 원래 면 위치와 마지막 층 면의 BC 이름과 CGNS 타입입니다.
+  기본 이름은 `extrude_start`, `extrude_end` 이고, 원본 BC 이름과 겹치면 OK 가 꺼집니다.
+- **옆면 BC**: 2D 격자의 경계선 BC 는 같은 이름·타입의 옆면 BC 가 됩니다(`inlet` 선 → `inlet` 면).
+  BC 가 없는 경계선은 `extrude_side` 로 묶입니다. 3D 의 BC 면을 압출하면 옆면은 그 면과 맞닿아
+  있던 이웃 BC 이름을 이어받습니다 (예: periodic 면 → `HUB`, `SHROUD`, `INLET`, `OUTLET`).
+- 1차 삼각형은 프리즘(PENTA_6), 1차 사각형은 헥사(HEXA_8)가 됩니다. 2차 요소는 차수를
+  유지하여 TRI_6은 PENTA_18, QUAD_8은 HEXA_20, QUAD_9은 HEXA_27이 됩니다. 2차 경계
+  곡선도 2차 옆면을 만들며, 셀 방향은 자동으로 맞춰서 항상 양의 체적이 나옵니다.
+- 결과 이름은 `<원본>_extruded` (BC 압출은 `<원본>_<BC>_extruded`) 이며 메모리에만 있습니다.
+  **Save As** 로 CGNS 에 저장하세요.
+
+다음 경우는 실행 후 이유와 함께 거부됩니다: 회전축 위에 절점이 있음, 압출 방향이 면 안에 놓여
+두께가 생기지 않음(예: 평면 2D 격자를 그 평면 안쪽 방향으로 밀기), 1차·2차 혼합 입력,
+호환되지 않는 2차 요소 계열, polyhedral 격자.
+
 ### Zone Interface 만들기·지우기
 
 zone 사이의 맞닿은 면을 CGNS 인터페이스(`ZoneGridConnectivity_t`)로 선언합니다. 트리의 **Interfaces**
@@ -295,7 +334,7 @@ zone 사이의 맞닿은 면을 CGNS 인터페이스(`ZoneGridConnectivity_t`)�
 
 ### Properties 패널
 
-트리에서 항목을 선택하면 Properties 패널에 이름/타입/요소 수/좌표 범위(X/Y/Z `[min, max]`, Δ) 등이 표시됩니다. 개별 **Boundary Marker (BC_t)**를 선택하면 **CGNS BC Type**을 드롭다운에서 지정할 수 있으며, 이후 CGNS 출력의 `BCType_t`에 반영됩니다.
+트리에서 항목을 선택하면 Properties 패널에 이름/타입/요소 수/좌표 범위(X/Y/Z `[min, max]`, Δ) 등이 표시됩니다. BC 에는 **넓이(Area)**도 함께 표시되며, 2D 격자의 경계는 **길이(Length)**로 나옵니다. 2차 요소는 중간 절점을 따라 곡면 그대로 계산합니다. 개별 **Boundary Marker (BC_t)**를 선택하면 **CGNS BC Type**을 드롭다운에서 지정할 수 있으며, 이후 CGNS 출력의 `BCType_t`에 반영됩니다.
 
 **Slice**를 선택하면 Origin/Normal과 함께 **Mode(Smooth/Crinkle)를 이 패널에서 바로 변경**할 수 있습니다 (변경 즉시 재계산).
 
@@ -387,6 +426,7 @@ dX / dY / dZ 값을 각각 입력합니다.
 - **Check by type**: BC 타입으로 일괄 체크
 - 결과 BC 이름 지정 (기본값 `MERGED`), 타입은 "첫 번째 체크된 BC의 타입 유지" 또는 표준 CGNS BCType 중 선택 (BCWall, BCInflow, BCOutflow, BCFarfield, BCSymmetryPlane 등)
 - Section(요소 데이터)은 변경되지 않으며, 원본 파일도 수정되지 않습니다 (메모리 상의 병합).
+- 모델리스 창이라 BC를 체크하는 동안에도 3D 뷰를 쓸 수 있습니다. 그사이의 수정은 따라가며(체크는 BC 이름으로 유지), OK를 누를 때 없어진 BC가 있으면 병합하지 않고 다시 고르라고 알립니다.
 
 ### Merge Files
 
@@ -430,7 +470,7 @@ dX / dY / dZ 값을 각각 입력합니다.
 |------|------|
 | **Aspect Ratio** | 셀의 종횡비 (값이 클수록 찌그러진 셀) |
 | **Skewness** | 셀의 왜곡도 (0~1, 클수록 나쁨) |
-| **Scaled Jacobian** | 셀의 형상 왜곡 지표 (0~1, 작을수록 나쁨) |
+| **Scaled Jacobian** | 셀의 형상 왜곡 지표 (최대 1, 작을수록 나쁨). 음수(뒤집힌 셀)는 빨간 막대 하나(`<0`)로 따로 표시 |
 | **Volume Check** | 음의 체적(뒤집힌 셀) 유무 — 정상/음수 셀 개수를 막대로 표시 |
 | **Non-Orthogonality** | 내부 면의 비직교도 (0~90°, 클수록 나쁨) |
 
@@ -448,7 +488,7 @@ dX / dY / dZ 값을 각각 입력합니다.
 
 ## 11. Slice 도구 (Home ▸ Tools ▸ Slice)
 
-평면으로 격자를 잘라 내부 형상을 확인합니다. 대화상자는 **닫지 않아도 3D 뷰를 계속 조작할 수 있으며(모덜리스), 값을 바꾸면 즉시 미리보기가 갱신**됩니다.
+평면으로 격자를 잘라 내부 형상을 확인합니다. 대화상자는 **닫지 않아도 3D 뷰를 계속 조작할 수 있으며(모덜리스)**, 3D 뷰에 반투명 평면과 **기즈모**가 나타납니다. 화살표를 끌면 평면이 이동하고, 링을 끌면 법선이 회전합니다. 대화상자의 Origin/Normal 값과 기즈모는 서로 따라 움직입니다. 실제 절단은 **OK** 를 눌러야 한 번 계산되고, Cancel·대화상자 닫기·3D 뷰에서 `Esc` 는 아무것도 만들지 않습니다.
 
 | 항목 | 기본값 |
 |------|--------|
@@ -459,7 +499,8 @@ dX / dY / dZ 값을 각각 입력합니다.
 
 - **Smooth**: 평면과 셀의 실제 교차선을 계산하는 절단면 (hex/wedge/pyramid를 사면체로 분해 후 절단). 절단면 위에 실제 셀 경계선이 함께 표시됩니다.
 - **Crinkle**: 평면에 걸쳐 있는 셀 전체를 그대로 보여주는 방식 (셀 단위 절단, 매끈한 절단선은 아님).
-- Normal 벡터를 (0,0,0)으로 두면 "Normal vector is zero" 경고와 함께 생성되지 않습니다.
+- Normal 벡터가 (0,0,0)이면 평면과 기즈모가 사라지고 **OK 가 비활성화**됩니다. 0이 아닌 값을 넣으면 다시 켜집니다.
+- 기즈모로 옮긴 값은 상자에 소수 4자리(Origin)·6자리(Normal)로 보이지만, 실제 평면은 반올림하지 않은 값을 씁니다.
 - 2D 격자는 자를 대상에서 제외됩니다.
 
 생성된 Slice는 트리의 **Slices** 항목 아래에 추가되며 (특정 파일에 속하지 않고 열려 있는 모든 격자를 가로지름), 이름 변경/삭제가 가능하고 Properties 패널에서 Mode를 나중에 바꿀 수 있습니다. 격자를 다시 불러오거나 Transform을 적용하면 기존 Slice는 자동으로 재계산됩니다.
@@ -521,7 +562,7 @@ Model Tree / Properties / Log 패널의 표시 여부를 체크박스로 제어�
 
 **원인**: 뒤집힌(inverted) 셀 — 격자 생성 단계의 문제일 가능성이 높습니다.
 
-**해결책**: 원본 격자 생성 도구에서 해당 영역을 다시 확인하세요. Grid Assistant는 격자를 생성하지 않으므로 뒤집힌 셀 자체를 수정하는 기능은 없습니다.
+**해결책**: **Mesh Ops ▸ Check Repair**로 검사하세요. 절점 순서(방향)만 뒤집힌 셀은 **Reverse inverted cell orientation**으로 고칠 수 있습니다. 뒤틀리거나 퇴화한 셀은 그대로 남으므로, 원본 격자 생성 도구에서 해당 영역을 다시 확인하세요.
 
 ---
 
@@ -553,11 +594,11 @@ Grid Assistant는 **Freeware**로 무료로 사용할 수 있습니다.  CLEW, I
 
 ### 제3자 구성 요소
 
-본 소프트웨어는 Qt 6, SARibbon, Qt Advanced Docking System, Dear ImGui, ImGuizmo, spdlog, CGNS, HDF5, zlib를 포함하며, 각각 해당 라이선스를 따릅니다.
+본 소프트웨어는 Qt 6, SARibbon, QWindowKit, Qt Advanced Docking System, MMG, Dear ImGui, ImGuizmo, nanoflann, spdlog, CGNS, HDF5, zlib를 포함하며, 각각 해당 라이선스를 따릅니다.
 
 ---
 
-**문서 버전**: 1.2\
-**소프트웨어 버전**: Grid Assistant 0.9.1\
-**최종 업데이트**: 2026-10-02\
+**문서 버전**: 1.2  
+**소프트웨어 버전**: Grid Assistant 0.11.3  
+**최종 업데이트**: 2026-12-03  
 **개발**: [주식회사 클루](https://www.clew.tech)
